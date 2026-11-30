@@ -134,9 +134,17 @@
     .header-icons i:active { background: rgba(0, 0, 0, 0.4); }
 
     .online-badge {
-      background: #22c55e; color: white; font-size: 9px; font-weight: 600;
-      padding: 2px 6px; border-radius: 4px; margin-left: 2px;
-      display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+      background: #22c55e; 
+      color: white; 
+      font-size: 9px; 
+      font-weight: 600;
+      padding: 2px 8px; /* 👈 เพิ่มระยะห่างซ้ายขวาให้ดูเป็นแคปซูล */
+      border-radius: 50px; /* 👈 ปรับค่านี้ให้สูงๆ (เช่น 50px) มันจะกลายเป็นวงรี/วงกลมมน */
+      margin-left: 2px;
+      display: inline-flex; 
+      align-items: center; 
+      gap: 4px; 
+      vertical-align: middle;
       letter-spacing: 0.5px;
     }
     .online-dot { width: 4px; height: 4px; background: white; border-radius: 50%; }
@@ -440,6 +448,20 @@
     .expand-card-back { transform: rotateY(180deg); }
 
     .expand-card-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* ===== ชั้นซูม/เลื่อนดูบัตร (ทำงานแยกจากการหมุนบัตร) ===== */
+    .expand-zoom-layer {
+      position: absolute;
+      inset: 0;
+      display: flex; justify-content: center; align-items: center;
+      transform-origin: 50% 50%;
+      touch-action: none;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .expand-zoom-layer.is-animating { transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .expand-zoom-layer.is-zoomed { cursor: grab; }
+    .expand-zoom-layer.is-zoomed:active { cursor: grabbing; }
+    .expand-zoom-layer img { pointer-events: none; -webkit-user-drag: none; }
 
     .reset-btn {
       position: absolute; bottom: 15px; right: 15px;
@@ -452,6 +474,588 @@
     .reset-btn:hover, .reset-btn:active { opacity: 1; background: rgba(255, 0, 0, 0.8); border-color: red; }
 
     .solid-box-icon { stroke: none !important; }
+        /* =========================================
+       🌟 สไตล์สำหรับหน้า "ตั้งค่า" (Settings)
+       ========================================= */
+    .app-page {
+      display: none; /* ซ่อนหน้าจออื่นไว้ก่อน */
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: #f4f5f9; /* สีพื้นหลังเทาอ่อน */
+    }
+    .app-page.active {
+      display: flex; /* แสดงผลเฉพาะหน้าที่ active */
+    }
+    .app-page::-webkit-scrollbar { display: none; }
+
+    .settings-header {
+      padding: calc(env(safe-area-inset-top) + 20px) 20px 15px 20px;
+      text-align: center;
+      background: #f4f5f9;
+    }
+    .settings-header h1 {
+      color: #1a1c8f;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .settings-content {
+      padding: 0 16px 100px 16px; /* เว้นที่ให้ bottom nav */
+    }
+
+    .settings-subtitle {
+      font-size: 14px;
+      color: #1a1c8f;
+      font-weight: 600;
+      margin-bottom: 2px;
+      padding-left: 4px;
+    }
+    .settings-desc {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 16px;
+      padding-left: 4px;
+    }
+
+    .settings-group {
+      background: #ffffff;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      overflow: hidden;
+    }
+
+    .settings-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+    .settings-item:active {
+      background: #f9f9f9;
+    }
+
+    .settings-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 16px;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    /* สีของไอคอน */
+    .icon-green { background: #e8f5e9; color: #4caf50; }
+    .icon-purple { background: #ede7f6; color: #5e35b1; }
+    .icon-blue { background: #e3f2fd; color: #1e88e5; }
+    .icon-grey { background: #f5f5f5; color: #757575; }
+    .icon-red { background: #ffebee; color: #e53935; }
+
+    .settings-text {
+      flex: 1;
+    }
+    .settings-text h3 {
+      font-size: 15px;
+      color: #222;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .settings-text p {
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* สวิตช์เปิด/ปิด (Toggle Switch) */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider {
+      background-color: #1a1c8f;
+    }
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* สีข้อความแดงสำหรับปุ่มยกเลิก */
+    .text-red h3 { color: #d32f2f; }
+                /* =========================================
+       🌟 สไตล์สำหรับหน้า "สแกน QR Code" (เวอร์ชันใหม่)
+       ========================================= */
+    .scan-page {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #f4f5f9; /* พื้นหลังสีเทาอ่อนสำหรับหน้าของฉัน */
+      z-index: 500;
+      flex-direction: column;
+      font-family: 'LINE Seed Sans TH', 'Prompt', sans-serif !important; /* บังคับฟอนต์ไม่มีหัว */
+    }
+    .scan-page.active { display: flex !important; }
+
+    /* Header */
+    .scan-header {
+      background: #303790;
+      padding: calc(env(safe-area-inset-top) + 15px) 20px 20px 20px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      /* 👈 เติม 2 บรรทัดนี้ต่อท้าย */
+    }
+    .scan-back-btn {
+      width: 44px; height: 44px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      color: white; font-size: 20px;
+      border: none; cursor: pointer;
+    }
+    .scan-title {
+      flex: 1; text-align: center; color: white;
+      font-size: 18px; font-weight: 600; padding-right: 44px;
+    }
+
+    /* โซนกล้อง */
+    .scan-camera-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex; justify-content: center; align-items: center;
+      background: #000;
+    }
+    #scanVideo {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0; left: 0;
+      z-index: 1;
+    }
+
+    /* กรอบเจาะรู (เฉพาะหน้าสแกน) */
+    .scan-frame-cutout {
+      width: 65vw; height: 65vw;
+      border-radius: 20px;
+      position: relative;
+      z-index: 3; /* ลอยเหนือเลเยอร์อื่นๆ */
+    }
+    .scan-corner-white { position: absolute; width: 40px; height: 40px; border: 4px solid #fff; border-radius: 4px; }
+    .corner-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .corner-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+    .corner-br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+    /* เลเยอร์สีเทาทึบ (เฉพาะแถบด้านล่าง) */
+        .scan-bottom-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px; /* 👈 แก้ตรงนี้ (จากเดิม 25vh) */
+      background: rgba(0, 0, 0, 0.65); 
+      z-index: 2; 
+      pointer-events: none; 
+    }
+
+    /* ข้อความล่าง (อยู่ในเลเยอร์เทา) */
+    .scan-bottom-text {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom) + 30px);
+      left: 0; right: 0;
+      text-align: center; color: white;
+      z-index: 4; /* ลอยเหนือเลเยอร์เทา */
+    }
+    .scan-bottom-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 5px; }
+    .scan-bottom-text p { font-size: 13px; color: #ccc; }
+
+    /* =========================================
+       🌟 แถบสลับ (สแกน QR / QR ของฉัน) 
+       ========================================= */
+    .scan-tabs-container {
+      position: absolute;
+      top: 20px; /* อยู่ใต้ Header */
+      left: 0; right: 0;
+      display: flex; justify-content: center;
+      z-index: 20; /* ลอยเหนือกล้อง */
+    }
+    .scan-tabs {
+      background: rgba(48, 55, 144, 0.6); 
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border-radius: 30px;
+      display: flex; padding: 4px;
+      width: 100%; max-width: 320px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .scan-tab {
+      flex: 1; text-align: center; padding: 10px 0;
+      border-radius: 26px; color: #a5a8d4;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .scan-tab.active { background: #ffffff; color: #303790; }
+
+    /* =========================================
+       🌟 หน้า "QR Code ของฉัน"
+       ========================================= */
+    .my-qr-page {
+      background: #ffffff;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      margin-top: -24px; /* เพื่อให้ขอบขาวทับสีน้ำเงินแบบเนียนๆ */
+      z-index: 5;
+      position: relative;
+      overflow-y: auto;
+    }
+    .my-qr-title { color: #303790; font-size: 22px; font-weight: 700; margin-top: 20px; font-family: inherit; }
+    .my-qr-subtitle { color: #888; font-size: 14px; margin-top: 5px; margin-bottom: 30px; }
+    .my-qr-image {
+      width: 200px; height: 200px; background: #e2e8f0; border-radius: 12px;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 50px; color: #94a3b8; margin-bottom: 20px;
+      filter: blur(2px); position: relative;
+    }
+    .my-qr-image::after { content: "QR"; position: absolute; font-size: 24px; font-weight: bold; color: #303790; filter: blur(0); }
+    .my-qr-list { color: #303790; font-size: 16px; font-weight: 600; margin-bottom: auto; }
+    .my-qr-btn {
+      width: 100%; max-width: 340px; background: #303790; color: white;
+      border: none; padding: 15px; border-radius: 30px; font-size: 16px; 
+      font-weight: 600; margin-bottom: 20px; cursor: pointer;
+      font-family: inherit;
+    }
+        /* =========================================
+       🌟 สไตล์สำหรับหน้า "ข้อมูลบัตร" (ID Info)
+       ========================================= */
+    .id-info-page {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #f4f5f9;
+      z-index: 600; /* ทับหน้าอื่นๆ แต่ไม่ทับ Modal ซูมบัตร */
+      flex-direction: column;
+    }
+    .id-info-page.active { display: flex !important; }
+
+    /* Header */
+    .id-info-header {
+      background: #303790;
+      padding: calc(env(safe-area-inset-top) + 15px) 20px 20px 20px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    .id-info-back-btn {
+      width: 44px; height: 44px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      color: white; font-size: 20px;
+      border: none; cursor: pointer;
+    }
+    .id-info-title {
+      flex: 1; text-align: center; color: white;
+      font-size: 18px; font-weight: 600; padding-right: 44px;
+    }
+
+    /* เนื้อหา */
+    .id-info-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .id-info-content::-webkit-scrollbar { display: none; }
+
+    /* รูปภาพ */
+    .id-info-photo {
+      width: 100%;
+      max-width: 300px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      object-fit: cover;
+    }
+
+    /* ข้อความหัวข้อ */
+    .id-info-section-title {
+      color: #303790;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+    .id-info-subtitle {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* เลขบัตร */
+    .id-info-number-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .id-info-number-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 5px;
+    }
+    .id-info-number {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+      letter-spacing: 1px;
+    }
+
+    /* กล่องข้อมูล */
+    .id-info-data-box {
+      background: #eef1f7;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 20px;
+    }
+    .id-info-name {
+      color: #303790;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .id-info-name-en {
+      color: #555;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .id-info-row {
+      margin-bottom: 15px;
+    }
+    .id-info-row:last-child {
+      margin-bottom: 0;
+    }
+    .id-info-row-label {
+      color: #333;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .id-info-row-value {
+      color: #444;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+    /* จัดเรียงวันออก/หมดอายุ */
+    .id-info-row-double {
+      display: flex;
+      justify-content: space-between;
+    }
+        /* =========================================
+       🌟 สไตล์สำหรับหน้า "เอกสาร" (Documents)
+       ========================================= */
+    .documents-header {
+      padding: calc(env(safe-area-inset-top) + 20px) 20px 15px 20px;
+      text-align: center;
+      background: #f4f5f9;
+    }
+    .documents-header h1 {
+      color: #1a1c8f;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .documents-content {
+      padding: 0 16px 100px 16px; /* เว้นให้ bottom nav */
+    }
+
+    .documents-subtitle {
+      font-size: 14px;
+      color: #1a1c8f;
+      font-weight: 600;
+      margin-bottom: 2px;
+      padding-left: 4px;
+    }
+    .documents-desc {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 16px;
+      padding-left: 4px;
+    }
+
+    .document-group {
+      background: #ffffff;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      overflow: hidden;
+    }
+
+    .document-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .document-item:last-child {
+      border-bottom: none;
+    }
+    .document-item:active {
+      background: #f9f9f9;
+    }
+
+    .doc-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 16px;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    /* สีพื้นหลังไอคอน */
+    .doc-icon-blue { background: #e3f2fd; color: #1e88e5; }
+    .doc-icon-green { background: #e8f5e9; color: #4caf50; }
+    .doc-icon-red { background: #ffebee; color: #e53935; }
+    .doc-icon-purple { background: #ede7f6; color: #5e35b1; }
+
+    .doc-text {
+      flex: 1;
+    }
+    .doc-text h3 {
+      font-size: 15px;
+      color: #222;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .doc-text p {
+      font-size: 12px;
+      color: #888;
+    }
+        /* =========================================
+       🌟 สไตล์สำหรับหน้า "ประวัติ" (History)
+       ========================================= */
+    .history-header {
+      padding: calc(env(safe-area-inset-top) + 20px) 20px 15px 20px;
+      text-align: center;
+      background: #f4f5f9;
+    }
+    .history-header h1 {
+      color: #1a1c8f;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .history-content {
+      padding: 0 16px 100px 16px; 
+    }
+
+    .history-date-group {
+      margin-bottom: 20px;
+    }
+
+    .history-date-title {
+      color: #303790;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    .history-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-title-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-title-box img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .history-title-box h3 {
+      font-size: 15px;
+      color: #222;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      color: #22c55e;
+      font-weight: 500;
+    }
+
+    .history-desc {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.4;
+    }
+
   </style>
 </head>
 <body>
@@ -643,7 +1247,408 @@
 
         <div style="height: 20px;"></div>
       </div>
+    
     </div>
+                <!-- =========================================
+         🌟 หน้า "สแกน QR Code" (เวอร์ชันใหม่)
+         ========================================= -->
+    <div id="page-scan" class="scan-page">
+      
+      <!-- Header -->
+      <div class="scan-header">
+        <button class="scan-back-btn" onclick="closeScan()"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="scan-title">QR CODE</div>
+      </div>
+             <!-- =========================================
+         🌟 หน้า "ข้อมูลบัตร" (ID Info)
+         ========================================= -->
+    
+      <!-- โหมดที่ 1: สแกน -->
+      <div id="mode-scan-content" style="flex:1; display:flex; flex-direction:column; position:relative;">
+        
+        <div class="scan-camera-area">
+          <video id="scanVideo" autoplay playsinline muted></video>
+          
+          <!-- เลเยอร์สีเทาทึบเฉพาะด้านล่าง -->
+          <div class="scan-bottom-overlay"></div>
+
+          <!-- กรอบสแกน (ลอยอยู่กลาง) -->
+          <div class="scan-frame-cutout">
+            <div class="scan-corner-white corner-tl"></div>
+            <div class="scan-corner-white corner-tr"></div>
+            <div class="scan-corner-white corner-bl"></div>
+            <div class="scan-corner-white corner-br"></div>
+          </div>
+        </div>
+
+        <!-- แถบสลับ (Tabs) -->
+        <div class="scan-tabs-container">
+          <div class="scan-tabs">
+            <div class="scan-tab active" id="tab-scan" onclick="switchScanMode('scan')">สแกน QR</div>
+            <div class="scan-tab" id="tab-myqr" onclick="switchScanMode('myqr')">QR Code ของฉัน</div>
+          </div>
+        </div>
+
+        <!-- ข้อความล่าง -->
+        <div class="scan-bottom-text">
+          <h3>สแกน QR</h3>
+          <p>วาง QR Code ให้อยู่ในพื้นที่กำหนด</p>
+        </div>
+      </div>
+
+      <!-- โหมดที่ 2: QR Code ของฉัน -->
+      <div id="mode-myqr-content" class="my-qr-page" style="display:none;">
+        
+        <!-- แถบสลับ (Tabs) สำหรับหน้านี้ -->
+        <div class="scan-tabs" style="margin-top: 10px; border: 2px solid #303790; background: transparent;">
+          <div class="scan-tab" id="tab-scan-2" style="color: #303790;" onclick="switchScanMode('scan')">สแกน QR</div>
+          <div class="scan-tab active" id="tab-myqr-2" style="background: #303790; color: white;" onclick="switchScanMode('myqr')">QR Code ของฉัน</div>
+        </div>
+
+        <div class="my-qr-title">แชร์ข้อมูล</div>
+        <div class="my-qr-subtitle">สร้าง QR Code เพื่อแชร์ข้อมูล</div>
+        
+        <div class="my-qr-image"><i class="fa-solid fa-qrcode" style="opacity:0;"></i></div>
+        <div class="my-qr-list">รายการข้อมูลที่แชร์ (0/9)</div>
+        
+        <button class="my-qr-btn">สร้าง QR Code</button>
+      </div>
+
+    </div>
+    <div id="page-id-info" class="id-info-page">
+      
+      <!-- Header -->
+      <div class="id-info-header">
+        <button class="id-info-back-btn" onclick="closeIdInfo()"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="id-info-title">ข้อมูลบัตร</div>
+      </div>
+
+      <!-- เนื้อหา -->
+      <div class="id-info-content">
+        
+        <div class="id-info-section-title">รูปหน้าบัตร</div>
+        <div class="id-info-subtitle">รูปหน้าบัตรประจำตัวประชาชน</div>
+
+        <!-- รูปบัตร (ดึงจาก idFrontImg หรือใส่ลิงก์ตรงๆ) -->
+        <img src="" alt="ID Card Photo" class="id-info-photo" id="idInfoPhoto">
+
+        <div class="id-info-number-box">
+          <div class="id-info-number-label">เลขประจำตัวประชาชน</div>
+          <!-- 👇 ใส่เลขบัตรของคุณตรงนี้ -->
+          <div class="id-info-number">1-5099-66645-48-2</div> 
+        </div>
+
+        <div class="id-info-data-box">
+          <!-- 👇 ใส่ชื่อของคุณตรงนี้ -->
+          <div class="id-info-name">นาย ปุญญพัฒน์ สนธิอาชา</div>
+          <div class="id-info-name-en">Mr. Punyapat Sonethiarchar</div>
+
+          <div class="id-info-row">
+            <div class="id-info-row-label">ที่อยู่</div>
+            <div class="id-info-row-value">199/407 หมู่ที่ 4 ต.หนองหอย อ.เมืองเชียงใหม่ จ.เชียงใหม่</div>
+          </div>
+
+          <div class="id-info-row">
+            <div class="id-info-row-label">เกิดวันที่</div>
+            <div class="id-info-row-value">9 พ.ค. 2551</div>
+          </div>
+
+          <div class="id-info-row id-info-row-double">
+            <div>
+              <div class="id-info-row-label">วันออกบัตร</div>
+              <div class="id-info-row-value">5 ม.ค. 2569</div>
+            </div>
+            <div>
+              <div class="id-info-row-label">วันที่หมดอายุ</div>
+              <div class="id-info-row-value">8 พ.ค. 2577</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- =========================================
+         🌟 หน้า "เอกสาร" (Documents)
+         ========================================= -->
+    <div id="page-documents" class="app-page">
+      <div class="documents-header">
+        <h1>เอกสาร</h1>
+      </div>
+      
+      <div class="documents-content">
+        <div class="documents-subtitle">รวมเอกสารที่เกี่ยวข้อง</div>
+        <div class="documents-desc">แสดงรายการเอกสารทั้งหมด</div>
+
+        <!-- กลุ่มที่ 1: บัตรประชาชน -->
+        <div class="document-group">
+          <div class="document-item">
+            <div class="doc-icon doc-icon-blue"><i class="fa-solid fa-id-card"></i></div>
+            <div class="doc-text">
+              <h3>บัตรประจำตัวประชาชน</h3>
+              <p>บัตรประจำตัวประชาชน</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- กลุ่มที่ 2: ทะเบียนราษฎร -->
+        <div class="document-group">
+          <div class="document-item">
+            <div class="doc-icon doc-icon-green"><i class="fa-solid fa-house"></i></div>
+            <div class="doc-text">
+              <h3>ทะเบียนบ้าน</h3>
+              <p>ข้อมูลทะเบียนบ้าน</p>
+            </div>
+          </div>
+          <div class="document-item">
+            <div class="doc-icon doc-icon-green"><i class="fa-solid fa-baby"></i></div>
+            <div class="doc-text">
+              <h3>สูติบัตร</h3>
+              <p>ข้อมูลการเกิด สถานที่เกิด บิดา มารดา</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- กลุ่มที่ 3: ทะเบียนครอบครัว -->
+        <div class="document-group">
+          <div class="document-item">
+            <div class="doc-icon doc-icon-red"><i class="fa-solid fa-heart"></i></div>
+            <div class="doc-text">
+              <h3>ทะเบียนสมรส</h3>
+              <p>ทะเบียนการสมรส</p>
+            </div>
+          </div>
+          <div class="document-item">
+            <div class="doc-icon doc-icon-red"><i class="fa-solid fa-heart-crack"></i></div>
+            <div class="doc-text">
+              <h3>ทะเบียนหย่า</h3>
+              <p>ทะเบียนการหย่า</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- กลุ่มที่ 4: อื่นๆ -->
+        <div class="document-group">
+          <div class="document-item">
+            <div class="doc-icon doc-icon-purple"><i class="fa-solid fa-wheelchair"></i></div>
+            <div class="doc-text">
+              <h3>บัตรประจำตัวคนพิการ</h3>
+              <p>บัตรประจำตัวคนพิการ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- กลุ่มที่ 5: ใบอนุญาต (ที่เห็นในภาพที่ 2) -->
+        <div class="document-group">
+          <div class="document-item">
+            <div class="doc-icon doc-icon-blue"><i class="fa-solid fa-file-contract"></i></div>
+            <div class="doc-text">
+              <h3>ใบอนุญาตอาวุธปืน แบบ ป.4</h3>
+              <p>รายการใบอนุญาตให้มีและใช้อาวุธปืน (แบบ ป.4)</p>
+            </div>
+          </div>
+          <div class="document-item">
+            <div class="doc-icon doc-icon-blue"><i class="fa-solid fa-file-contract"></i></div>
+            <div class="doc-text">
+              <h3>ใบอนุญาตอาวุธปืน แบบ ป.3</h3>
+              <p>รายการใบอนุญาตให้ซื้ออาวุธปืน (แบบ ป.3)</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <!-- =========================================
+         🌟 หน้า "ประวัติ" (History)
+         ========================================= -->
+    <div id="page-history" class="app-page">
+      <div class="history-header">
+        <h1>ประวัติการทำรายการ</h1>
+      </div>
+      
+      <div class="history-content">
+        
+        <!-- วันที่ 1 -->
+        <div class="history-date-group">
+          <div class="history-date-title">5 กรกฎาคม พ.ศ. 2569</div>
+          
+          <div class="history-card">
+            <div class="history-card-top">
+              <div class="history-title-box">
+                <i class="fa-regular fa-image" style="color: #1e88e5; font-size: 20px;"></i>
+                <h3>ยืนยันตัวตน</h3>
+              </div>
+              <div class="status-badge">ยินยอม</div>
+            </div>
+            <div class="history-desc">ระบบบริหารจัดการบัญชีผู้ใช้ มีการร้องขอให้ท่านยืนยันตัวตน</div>
+          </div>
+        </div>
+
+        <!-- วันที่ 2 -->
+        <div class="history-date-group">
+          <div class="history-date-title">29 ตุลาคม พ.ศ. 2568</div>
+          
+          <div class="history-card">
+            <div class="history-card-top">
+              <div class="history-title-box">
+                <img src="https://upload.wikimedia.org/wikipedia/th/thumb/6/64/Khon_Kaen_University_Logo.svg/200px-Khon_Kaen_University_Logo.svg.png" alt="KKU">
+                <h3>ยืนยันตัวตน</h3>
+              </div>
+              <div class="status-badge">ยินยอม</div>
+            </div>
+            <div class="history-desc">KKU-ID-Hub มีการร้องขอให้ท่านยืนยันตัวตน</div>
+          </div>
+        </div>
+
+        <!-- วันที่ 3 -->
+        <div class="history-date-group">
+          <div class="history-date-title">28 ตุลาคม พ.ศ. 2568</div>
+          
+          <div class="history-card">
+            <div class="history-card-top">
+              <div class="history-title-box">
+                <i class="fa-regular fa-image" style="color: #1e88e5; font-size: 20px;"></i>
+                <h3>ยืนยันตัวตน</h3>
+              </div>
+              <div class="status-badge">ยินยอม</div>
+            </div>
+            <div class="history-desc">ระบบการคัดเลือกกลางบุคคลเข้าศึกษาในสถาบันอุดมศึกษา มีการร้องขอให้ท่านยืนยันตัวตน</div>
+          </div>
+
+          <div class="history-card">
+            <div class="history-card-top">
+              <div class="history-title-box">
+                <i class="fa-regular fa-image" style="color: #1e88e5; font-size: 20px;"></i>
+                <h3>ยืนยันตัวตน</h3>
+              </div>
+              <div class="status-badge">ยินยอม</div>
+            </div>
+            <div class="history-desc">ระบบการคัดเลือกกลางบุคคลเข้าศึกษาในสถาบันอุดมศึกษา มีการร้องขอให้ท่านยืนยันตัวตน</div>
+          </div>
+        </div>
+
+        <!-- วันที่ 4 -->
+        <div class="history-date-group">
+          <div class="history-date-title">20 ตุลาคม พ.ศ. 2568</div>
+          
+          <div class="history-card">
+            <div class="history-card-top">
+              <div class="history-title-box">
+                <i class="fa-solid fa-globe" style="color: #1e88e5; font-size: 20px;"></i>
+                <h3>ยืนยันตัวตน</h3>
+              </div>
+              <div class="status-badge">ยินยอม</div>
+            </div>
+            <div class="history-desc">เป๋าตัง มีการร้องขอให้ท่านยืนยันตัวตน</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+          <!-- =========================================
+           🌟 หน้า "ตั้งค่า" (Settings)
+           ========================================= -->
+      <div id="page-settings" class="app-page">
+        <div class="settings-header">
+          <h1>การตั้งค่า</h1>
+        </div>
+        
+        <div class="settings-content">
+          <div class="settings-subtitle">ปรับแต่งฟังก์ชันของแอปพลิเคชัน</div>
+          <div class="settings-desc">จัดการรหัสผ่าน การเข้าถึง ปรับแต่งสิทธิ์</div>
+
+          <!-- กลุ่มที่ 1: เปลี่ยนรหัสผ่าน -->
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-icon icon-green"><i class="fa-solid fa-lock"></i></div>
+              <div class="settings-text">
+                <h3>เปลี่ยนรหัสผ่าน</h3>
+                <p>เปลี่ยนรหัสผ่านในรูปแบบ PIN</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- กลุ่มที่ 2: ความปลอดภัย -->
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-icon icon-purple"><i class="fa-solid fa-fingerprint"></i></div>
+              <div class="settings-text">
+                <h3>ใช้งานด้วยอัตลักษณ์บุคคล</h3>
+                <p>การเข้าถึงด้วยอัตลักษณ์ เช่น ลายนิ้วมือ ใบหน้า</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div class="settings-item">
+              <div class="settings-icon icon-purple"><i class="fa-solid fa-bell"></i></div>
+              <div class="settings-text">
+                <h3>การแจ้งเตือน</h3>
+                <p>รายละเอียดอื่น ๆ ของ แอปพลิเคชัน ThaID</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-icon icon-blue"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              <div class="settings-text">
+                <h3>ประวัติการลงทะเบียน</h3>
+                <p>ประวัติการลงทะเบียนในอุปกรณ์ที่ผ่านมา</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- กลุ่มที่ 3: ข้อมูลแอป -->
+          <div class="settings-group">
+            <div class="settings-item">
+              <div class="settings-icon icon-blue"><i class="fa-solid fa-circle-info"></i></div>
+              <div class="settings-text">
+                <h3>เกี่ยวกับ</h3>
+                <p>เวอร์ชัน 3.2.2 (320202)</p>
+              </div>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-icon icon-blue"><i class="fa-solid fa-mobile-screen-button"></i></div>
+              <div class="settings-text">
+                <h3>ย้ายอุปกรณ์</h3>
+                <p>แสดง QR Code สำหรับย้ายไปยังอุปกรณ์ใหม่</p>
+              </div>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-icon icon-blue"><i class="fa-solid fa-certificate"></i></div>
+              <div class="settings-text">
+                <h3>จัดการ Trust Application</h3>
+                <p>ให้สิทธิการเข้าถึงโดยไม่ยืนยันตัวตนเพิ่มเติม</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- กลุ่มที่ 4: ออกจากระบบ -->
+          <div class="settings-group">
+            <div class="settings-item text-red">
+              <div class="settings-icon icon-red"><i class="fa-solid fa-circle-xmark"></i></div>
+              <div class="settings-text">
+                <h3>ยกเลิกการใช้งาน</h3>
+                <p>ยกเลิกการใช้งาน แอปพลิเคชัน ThaID</p>
+              </div>
+            </div>
+            
+            <div class="settings-item">
+              <div class="settings-icon icon-grey"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+              <div class="settings-text">
+                <h3>ออกจากระบบ</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
     <div class="bottom-nav">
       <div class="chat-fab" onclick="alert('เปิดแชทสอบถามเจ้าหน้าที่')">
@@ -655,10 +1660,12 @@
         </svg>
       </div>
 
-      <button class="nav-item active"><i class="fa-solid fa-house"></i><span>หน้าหลัก</span></button>
-      <button class="nav-item"><i class="fa-solid fa-file-lines"></i><span>เอกสาร</span></button>
+      <!-- จากของเดิม ให้แก้เป็น 4 บรรทัดนี้ -->
+      <button class="nav-item active" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span>หน้าหลัก</span></button>
+      <button class="nav-item" onclick="switchTab('documents')"><i class="fa-solid fa-file-lines"></i><span>เอกสาร</span></button>
 
-      <button class="nav-item nav-scan">
+
+      <button class="nav-item nav-scan" onclick="openScan()">
         <div class="scan-btn">
           <svg viewBox="0 0 24 24" class="scan-icon">
             <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8"></path>
@@ -673,8 +1680,10 @@
         <span>สแกน</span>
       </button>
 
-      <button class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i><span>ประวัติ</span></button>
-      <button class="nav-item"><i class="fa-solid fa-sliders"></i><span>ตั้งค่า</span></button>
+      <!-- ปุ่มสแกนไม่ต้องแก้ -->
+      
+      <button class="nav-item" onclick="switchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i><span>ประวัติ</span></button>
+      <button class="nav-item" onclick="switchTab('settings')"><i class="fa-solid fa-sliders"></i><span>ตั้งค่า</span></button>
     </div>
 
   </div>
@@ -712,17 +1721,19 @@
       </div>
     </div>
 
-    <div class="expand-card-container">
-      <div class="expand-card-inner" id="expandedCard" onclick="flipExpandedCard()">
-        <div class="expand-card-front">
-          <img src="" alt="Expanded Front" class="expand-card-image" id="expandedFrontImg">
-        </div>
-        <div class="expand-card-back">
-          <img src="" alt="Expanded Back" class="expand-card-image" id="expandedBackImg">
+        <div class="expand-card-container">
+      <!-- 👇 เพิ่ม div ตัวนี้เข้าไป -->
+      <div class="expand-zoom-layer" id="expandZoomLayer">
+        <div class="expand-card-inner" id="expandedCard">
+          <div class="expand-card-front">
+            <img src="" alt="Expanded Front" class="expand-card-image" id="expandedFrontImg" draggable="false">
+          </div>
+          <div class="expand-card-back">
+            <img src="" alt="Expanded Back" class="expand-card-image" id="expandedBackImg" draggable="false">
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
   <script>
     (function setupAppSwitcherPrivacy() {
@@ -946,9 +1957,38 @@
         showPinModal(event);
         return;
       }
-      if (action === 'info') alert('ดูข้อมูลบัตร');
+      if (action === 'info') openIdInfo(); // 👈 เปลี่ยนบรรทัดนี้
       else if (action === 'expand') expandCard();
       else if (action === 'flip') flipCard();
+    }
+        // ==========================================
+    // 🌟 ระบบหน้าข้อมูลบัตร
+    // ==========================================
+        function openIdInfo() {
+      console.log("เปิดหน้าข้อมูลบัตร");
+      document.getElementById('page-id-info').classList.add('active');
+      
+      // 👇 ดึงรูปจาก avatarImg (รูปโปรไฟล์) แทน idFrontImg
+      const avatarImg = document.getElementById('avatarImg');
+      const bgImage = avatarImg.style.backgroundImage;
+      
+      if (bgImage && bgImage !== 'none') {
+        // แปลงจาก background-image: url("...") ให้เป็นลิงก์ปกติ
+        const url = bgImage.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+        document.getElementById('idInfoPhoto').src = url;
+      } else {
+        // ถ้าไม่มีรูปโปรไฟล์ ให้ใช้รูปบัตรหน้าแทน
+        const frontImgSrc = document.getElementById('idFrontImg').src;
+        if (frontImgSrc && frontImgSrc !== window.location.href) {
+          document.getElementById('idInfoPhoto').src = frontImgSrc;
+        }
+      }
+    }
+
+        function closeIdInfo() {
+      document.getElementById('page-id-info').classList.remove('active');
+      // ถ้าอยากซ่อนปุ่มถังขยะตอนอยู่หน้านี้ ให้เพิ่มบรรทัดนี้
+      document.querySelector('.reset-btn').style.opacity = '1'; 
     }
 
     function setSlotImage(type, url) {
@@ -1084,6 +2124,157 @@
     function flipExpandedCard() {
       document.getElementById('expandedCard').classList.toggle('is-flipped');
     }
+        /* ===== ระบบซูมนิ้ว (Pinch to Zoom) ===== */
+    const expandZoom = (function () {
+      const MIN_SCALE = 1, MAX_SCALE = 3;
+      const container = document.querySelector('#expandModal .expand-card-container');
+      const modal = document.getElementById('expandModal');
+      const layer = document.getElementById('expandZoomLayer');
+      const card = document.getElementById('expandedCard');
+
+      let s = 1, dx = 0, dy = 0;
+      const pts = new Map();
+      let downInfo = null, pinch = null;
+      let animTimer = null;
+
+      const clampScale = v => Math.min(MAX_SCALE, Math.max(MIN_SCALE, v));
+
+      function toOffset(x, y) {
+        const r = container.getBoundingClientRect();
+        return { x: x - (r.left + r.width / 2), y: y - (r.top + r.height / 2) };
+      }
+
+      const OVERSHOOT_X = 24;
+      function limits() {
+        const r = container.getBoundingClientRect();
+        const overshootY = 100;
+        return {
+          x: Math.max(0, (s * card.offsetHeight - r.width) / 2) + OVERSHOOT_X,
+          y: Math.max(0, (s * card.offsetWidth - r.height) / 2) + overshootY,
+          yUp: Math.max(0, (s * card.offsetWidth - r.height) / 2) + overshootY + r.height / 3
+        };
+      }
+
+      function render() {
+        const zoomed = s > 1.01;
+        layer.style.transform = (s === 1 && dx === 0 && dy === 0) ? '' : `translate(${dx}px, ${dy}px) scale(${s})`;
+        layer.classList.toggle('is-zoomed', zoomed);
+      }
+
+      function apply(animate) {
+        if (s <= 1.001) { s = 1; dx = 0; dy = 0; }
+        const l = limits();
+        dx = Math.max(-l.x, Math.min(l.x, dx));
+        dy = Math.max(-l.yUp, Math.min(l.y, dy));
+        clearTimeout(animTimer);
+        if (animate) {
+          layer.classList.add('is-animating');
+          animTimer = setTimeout(() => layer.classList.remove('is-animating'), 320);
+        } else {
+          layer.classList.remove('is-animating');
+        }
+        render();
+      }
+
+      function reset(animate) {
+        pts.clear(); pinch = null; downInfo = null;
+        s = 1; dx = 0; dy = 0;
+        if (animate) {
+          layer.classList.add('is-animating');
+          clearTimeout(animTimer);
+          animTimer = setTimeout(() => layer.classList.remove('is-animating'), 320);
+        } else {
+          layer.classList.remove('is-animating');
+        }
+        render();
+      }
+
+      function pinchPoints() {
+        const [a, b] = [...pts.values()];
+        return {
+          dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+          mid: toOffset((a.x + b.x) / 2, (a.y + b.y) / 2)
+        };
+      }
+
+      layer.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        try { layer.setPointerCapture(e.pointerId); } catch (_) {}
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        layer.classList.remove('is-animating');
+        if (pts.size === 1) {
+          downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), dx, dy, moved: false, onCard: !!e.target.closest('#expandedCard') };
+        } else if (pts.size === 2) {
+          const pp = pinchPoints();
+          pinch = { dist: pp.dist, scale: s, mid: pp.mid, dx, dy };
+          if (downInfo) downInfo.moved = true;
+        }
+      });
+
+      layer.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pts.size >= 2 && pinch) {
+          const pp = pinchPoints();
+          const ns = clampScale(pinch.scale * pp.dist / pinch.dist);
+          const r0x = (pinch.mid.x - pinch.dx) / pinch.scale;
+          const r0y = (pinch.mid.y - pinch.dy) / pinch.scale;
+          s = ns;
+          dx = pp.mid.x - ns * r0x;
+          dy = pp.mid.y - ns * r0y;
+          apply(false);
+        } else if (downInfo) {
+          const mx = e.clientX - downInfo.x, my = e.clientY - downInfo.y;
+          if (!downInfo.moved && Math.hypot(mx, my) > 8) downInfo.moved = true;
+          if (downInfo.moved && s > 1) {
+            dx = downInfo.dx + mx;
+            dy = downInfo.dy + my;
+            apply(false);
+          }
+        }
+      });
+
+      function endPointer(e) {
+        if (!pts.has(e.pointerId)) return;
+        pts.delete(e.pointerId);
+
+        if (pinch && pts.size < 2) {
+          pinch = null;
+          if (s < 1.05) s = 1;
+          if (pts.size === 1) {
+            const p = [...pts.values()][0];
+            downInfo = { x: p.x, y: p.y, t: 0, dx, dy, moved: true, onCard: false };
+          }
+          apply(s === 1);
+        }
+
+        if (pts.size === 0) {
+          const info = downInfo;
+          downInfo = null;
+          if (e.type === 'pointerup' && info && !info.moved && info.onCard && performance.now() - info.t < 500) {
+            flipExpandedCard(); // แตะเพื่อพลิกบัตร
+          }
+        }
+      }
+      layer.addEventListener('pointerup', endPointer);
+      layer.addEventListener('pointercancel', endPointer);
+
+      layer.addEventListener('wheel', e => {
+        e.preventDefault();
+        const ns = clampScale(s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)));
+        if (ns === s) return;
+        const p = toOffset(e.clientX, e.clientY);
+        dx = p.x - ns * (p.x - dx) / s;
+        dy = p.y - ns * (p.y - dy) / s;
+        s = ns;
+        apply(false);
+      }, { passive: false });
+
+      return { reset };
+    })();
+
+    function expandZoomReset(animate) { expandZoom.reset(!!animate); }
 
     function handleImageUpload(event, type) {
       const file = event.target.files[0];
@@ -1118,10 +2309,126 @@
       event.target.value = '';
     }
 
-    function resetImages() {
+        function resetImages() {
       if (confirm('คุณต้องการล้างรูปภาพทั้งหมดและเริ่มต้นใหม่หรือไม่?')) {
         ['avatar', 'front', 'back', ...SLOT_TYPES].forEach(k => localStorage.removeItem('thaid_' + k));
         location.reload();
+      }
+    } // 👈 ปิดฟังก์ชัน resetImages ตรงนี้
+
+    // ==========================================
+    // 🌟 ระบบสลับหน้าจอ (Tab Navigation)
+    // ==========================================
+        function switchTab(tabName) {
+      // 1. ซ่อนหน้าหลัก
+      document.querySelector('.main-scroll-area').style.display = 'none';
+
+      // 2. ซ่อนทุกหน้าต่าง
+      document.querySelectorAll('.app-page').forEach(page => {
+        page.classList.remove('active');
+      });
+
+      // 3. จัดการแถบชื่อด้านบน (Header)
+      const header = document.querySelector('header');
+      if (tabName === 'home') {
+        header.style.display = 'block'; // โชว์แถบชื่อเฉพาะหน้าหลัก
+        document.querySelector('.main-scroll-area').style.display = 'flex';
+      } else {
+        header.style.display = 'none'; // ซ่อนแถบชื่อในหน้าอื่นๆ
+        const targetPage = document.getElementById('page-' + tabName);
+        if(targetPage) targetPage.classList.add('active');
+      }
+
+      // 4. เปลี่ยนสีปุ่มที่แถบด้านล่าง
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // 5. หาปุ่มที่ถูกกดแล้วใส่สี
+      if (tabName === 'home') document.querySelectorAll('.bottom-nav .nav-item')[0].classList.add('active');
+      if (tabName === 'documents') document.querySelectorAll('.bottom-nav .nav-item')[1].classList.add('active');
+      if (tabName === 'history') document.querySelectorAll('.bottom-nav .nav-item')[3].classList.add('active');
+      if (tabName === 'settings') document.querySelectorAll('.bottom-nav .nav-item')[4].classList.add('active');
+
+    }
+            // ==========================================
+    // 🌟 ระบบหน้าสแกน (Scan Page)
+    // ==========================================
+    let currentStream = null;
+
+        function openScan() {
+      document.getElementById('page-scan').classList.add('active');
+      switchScanMode('scan');
+      
+      // 👈 เพิ่ม 1 บรรทัดนี้ เพื่อซ่อนปุ่มถังขยะ (มองไม่เห็น แต่ยังกดโดน)
+      document.querySelector('.reset-btn').style.opacity = '0'; 
+    }
+
+        function closeScan() {
+      document.getElementById('page-scan').classList.remove('active');
+      stopCamera();
+      
+      // 👈 เพิ่ม 1 บรรทัดนี้ เพื่อโชว์ปุ่มถังขยะกลับมา
+      document.querySelector('.reset-btn').style.opacity = '1'; 
+    }
+
+    function switchScanMode(mode) {
+      // 1. อัปเดตแถบ Tabs
+      document.querySelectorAll('.scan-tab').forEach(t => t.classList.remove('active'));
+      
+      const isScan = (mode === 'scan');
+      
+      // 2. จัดการสีปุ่ม
+      if (isScan) {
+        document.getElementById('tab-scan').classList.add('active');
+        document.getElementById('tab-scan-2').style.background = 'transparent';
+        document.getElementById('tab-scan-2').style.color = '#303790';
+        document.getElementById('tab-myqr-2').style.background = 'transparent';
+        document.getElementById('tab-myqr-2').style.color = '#303790';
+      } else {
+        document.getElementById('tab-myqr').classList.add('active');
+        document.getElementById('tab-scan-2').style.background = 'transparent';
+        document.getElementById('tab-scan-2').style.color = '#303790';
+        document.getElementById('tab-myqr-2').style.background = '#303790';
+        document.getElementById('tab-myqr-2').style.color = 'white';
+      }
+
+      // 3. สลับโชว์/ซ่อนหน้าจอ
+      if (isScan) {
+        document.getElementById('mode-scan-content').style.display = 'flex';
+        document.getElementById('mode-myqr-content').style.display = 'none';
+        startCamera();
+      } else {
+        document.getElementById('mode-scan-content').style.display = 'none';
+        document.getElementById('mode-myqr-content').style.display = 'flex';
+        stopCamera();
+      }
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('scanVideo');
+      if (currentStream) return;
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          currentStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment" },
+            audio: false
+          });
+          video.srcObject = currentStream;
+        } else {
+          alert("เบราว์เซอร์ของคุณไม่รองรับการเปิดกล้อง");
+        }
+      } catch (err) {
+        console.error("Camera error:", err);
+        alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการเข้าถึงกล้อง");
+      }
+    }
+
+    function stopCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+        document.getElementById('scanVideo').srcObject = null;
       }
     }
   </script>
